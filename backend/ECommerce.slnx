@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/building-blocks/">
+    <Project Path="building-blocks/BuildingBlocks.Core/BuildingBlocks.Core.csproj" />
+    <Project Path="building-blocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj" />
+    <Project Path="building-blocks/BuildingBlocks.Testing/BuildingBlocks.Testing.csproj" />
+    <Project Path="building-blocks/BuildingBlocks.Web/BuildingBlocks.Web.csproj" />
+  </Folder>
+  <Folder Name="/contracts/">
+    <Project Path="contracts/ECommerce.Contracts/ECommerce.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/gateway/">
+    <Project Path="gateway/ApiGateway/ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/services/" />
+  <Folder Name="/services/catalog/">
+    <Project Path="services/catalog/src/Catalog.Api/Catalog.Api.csproj" />
+    <Project Path="services/catalog/src/Catalog.Application/Catalog.Application.csproj" />
+    <Project Path="services/catalog/src/Catalog.Domain/Catalog.Domain.csproj" />
+    <Project Path="services/catalog/src/Catalog.Infrastructure/Catalog.Infrastructure.csproj" />
+    <Project Path="services/catalog/tests/Catalog.Tests/Catalog.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArchitectureTests/ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

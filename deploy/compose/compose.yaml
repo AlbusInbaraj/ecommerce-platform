@@ -1,0 +1,58 @@
+# Local infrastructure for development (docs/DOCKER_KUBERNETES_DESIGN.md §4).
+# - Every port is bound to 127.0.0.1 (Docker bypasses ufw; nothing is reachable from the LAN).
+# - Every container has a memory limit (platform budget: <= 5 GB, docs/PROJECT_OVERVIEW.md §2).
+# Later phases add: keycloak + mailpit (P1), rabbitmq + redis (P3).
+name: ecommerce
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: ecommerce-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev_password}
+      SERVICE_DB_PASSWORD_SUFFIX: ${SERVICE_DB_PASSWORD_SUFFIX:-_dev_password}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=80
+      - -c
+      - max_wal_size=512MB
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"   # 5433: a system PostgreSQL often already uses 5432
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
+    container_name: ecommerce-aspire-dashboard
+    environment:
+      # Local-only dashboard (bound to 127.0.0.1), so no login token is required.
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "127.0.0.1:18888:18888"   # UI      http://localhost:18888
+      - "127.0.0.1:4317:18889"    # OTLP gRPC (services export here)
+      - "127.0.0.1:4318:18890"    # OTLP HTTP
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

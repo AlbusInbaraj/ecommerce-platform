@@ -1,0 +1,37 @@
+# Layer, module and service-boundary rules for the whole backend.
+name: architecture
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/architecture.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/architecture.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  architecture-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: backend/global.json
+          cache: true
+          cache-dependency-path: backend/**/packages.lock.json
+      - run: dotnet restore tests/ArchitectureTests --locked-mode
+      - run: dotnet test --project tests/ArchitectureTests --no-restore

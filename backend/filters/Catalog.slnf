@@ -1,0 +1,17 @@
+{
+  "solution": {
+    "path": "../ECommerce.slnx",
+    "projects": [
+      "building-blocks/BuildingBlocks.Core/BuildingBlocks.Core.csproj",
+      "building-blocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj",
+      "building-blocks/BuildingBlocks.Testing/BuildingBlocks.Testing.csproj",
+      "building-blocks/BuildingBlocks.Web/BuildingBlocks.Web.csproj",
+      "contracts/ECommerce.Contracts/ECommerce.Contracts.csproj",
+      "services/catalog/src/Catalog.Api/Catalog.Api.csproj",
+      "services/catalog/src/Catalog.Application/Catalog.Application.csproj",
+      "services/catalog/src/Catalog.Domain/Catalog.Domain.csproj",
+      "services/catalog/src/Catalog.Infrastructure/Catalog.Infrastructure.csproj",
+      "services/catalog/tests/Catalog.Tests/Catalog.Tests.csproj"
+    ]
+  }
+}

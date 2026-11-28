@@ -1,0 +1,28 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<mat-toolbar class="header">
+  <a class="brand" routerLink="/" aria-label="Home">
+    <mat-icon aria-hidden="true">storefront</mat-icon>
+    <span>Store</span>
+  </a>
+
+  <nav class="categories" aria-label="Categories">
+    @for (category of categories.value(); track category.id) {
+      <button mat-button [matMenuTriggerFor]="menu">{{ category.name }}</button>
+      <mat-menu #menu="matMenu">
+        @for (child of category.children; track child.id) {
+          <button mat-menu-item type="button">{{ child.name }}</button>
+        }
+      </mat-menu>
+    }
+  </nav>
+
+  <span class="spacer"></span>
+  <a mat-button routerLink="/admin">Admin</a>
+</mat-toolbar>
+
+<main id="main" class="content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="footer">© {{ year }} Store, an open-source e-commerce learning project</footer>

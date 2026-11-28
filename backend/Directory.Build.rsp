@@ -1,0 +1,3 @@
+# Applies to every `dotnet build/test/run` in backend/.
+# Laptop setting: don't keep idle MSBuild worker processes alive after a build (~150 MB RAM each).
+-nodeReuse:false

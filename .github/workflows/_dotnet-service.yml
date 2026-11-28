@@ -1,0 +1,89 @@
+# Reusable pipeline for one .NET deployable (docs/DEVOPS_AND_MONITORING.md §3.3).
+# P7 adds: Docker image build, Trivy scan, push to GHCR.
+name: _dotnet-service
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Deployable project, relative to backend/ (e.g. services/catalog/src/Catalog.Api)
+        type: string
+        required: true
+      test-project:
+        description: Test project, relative to backend/ (empty = no tests yet)
+        type: string
+        default: ''
+      ef-project:
+        description: Project containing EF Core migrations (empty = none)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: backend/global.json
+          cache: true
+          cache-dependency-path: backend/**/packages.lock.json
+
+      - name: Restore (locked)
+        run: |
+          dotnet tool restore
+          dotnet restore ${{ inputs.project }} --locked-mode
+          if [ -n "${{ inputs.test-project }}" ]; then dotnet restore ${{ inputs.test-project }} --locked-mode; fi
+
+      - name: Format check
+        run: dotnet format ${{ inputs.project }} --verify-no-changes --no-restore --exclude "**/Migrations/**"
+
+      - name: Build (warnings are errors)
+        run: dotnet build ${{ inputs.test-project != '' && inputs.test-project || inputs.project }} -c Release --no-restore
+
+      - name: Unit tests
+        if: inputs.test-project != ''
+        run: >
+          dotnet test --project ${{ inputs.test-project }} -c Release --no-build
+          --filter-trait "Category=Unit"
+          --coverlet --coverlet-output-format cobertura --results-directory ${{ github.workspace }}/TestResults/unit
+
+      - name: Integration tests (Testcontainers)
+        if: inputs.test-project != ''
+        run: >
+          dotnet test --project ${{ inputs.test-project }} -c Release --no-build
+          --filter-trait "Category=Integration"
+          --results-directory ${{ github.workspace }}/TestResults/integration
+
+      - name: Vulnerable packages
+        run: |
+          dotnet list ${{ inputs.project }} package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable NuGet packages found"; exit 1
+          fi
+
+      - name: Migration SQL for review
+        if: inputs.ef-project != ''
+        run: >
+          dotnet ef migrations script --idempotent --no-build --configuration Release
+          --project ${{ inputs.ef-project }} --startup-project ${{ inputs.project }}
+          -o ${{ github.workspace }}/TestResults/migrations.sql
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-results-${{ github.workflow }}
+          path: TestResults/
+          if-no-files-found: ignore

@@ -1,0 +1,38 @@
+name: svc-catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/services/catalog/**'
+      - 'backend/building-blocks/**'
+      - 'backend/contracts/**'
+      - 'backend/Directory.*'
+      - 'backend/global.json'
+      - '.github/workflows/_dotnet-service.yml'
+      - '.github/workflows/svc-catalog.yml'
+  pull_request:
+    paths:
+      - 'backend/services/catalog/**'
+      - 'backend/building-blocks/**'
+      - 'backend/contracts/**'
+      - 'backend/Directory.*'
+      - 'backend/global.json'
+      - '.github/workflows/_dotnet-service.yml'
+      - '.github/workflows/svc-catalog.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_dotnet-service.yml
+    with:
+      project: services/catalog/src/Catalog.Api
+      test-project: 'services/catalog/tests/Catalog.Tests'
+      ef-project: 'services/catalog/src/Catalog.Infrastructure'

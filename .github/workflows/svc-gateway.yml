@@ -1,0 +1,38 @@
+name: svc-gateway
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/gateway/**'
+      - 'backend/building-blocks/**'
+      - 'backend/contracts/**'
+      - 'backend/Directory.*'
+      - 'backend/global.json'
+      - '.github/workflows/_dotnet-service.yml'
+      - '.github/workflows/svc-gateway.yml'
+  pull_request:
+    paths:
+      - 'backend/gateway/**'
+      - 'backend/building-blocks/**'
+      - 'backend/contracts/**'
+      - 'backend/Directory.*'
+      - 'backend/global.json'
+      - '.github/workflows/_dotnet-service.yml'
+      - '.github/workflows/svc-gateway.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    uses: ./.github/workflows/_dotnet-service.yml
+    with:
+      project: gateway/ApiGateway
+      test-project: ''
+      ef-project: ''

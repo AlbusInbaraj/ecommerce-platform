@@ -1,0 +1,20 @@
+<Project>
+  <!-- Shared settings for every backend project. See docs/TECHNOLOGY_DECISIONS.md -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML comments are not errors; public API docs are encouraged, not enforced. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Reproducible restores (lock files) -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Laptop-friendly runtime defaults (TD-32): Workstation GC uses far less memory in small containers -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+</Project>

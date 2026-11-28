@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /backend
+    schedule: { interval: weekly }
+    groups:
+      opentelemetry: { patterns: ['OpenTelemetry*', 'Npgsql.OpenTelemetry'] }
+      aspnetcore-efcore: { patterns: ['Microsoft.AspNetCore.*', 'Microsoft.EntityFrameworkCore*', 'Microsoft.Extensions.*', 'Npgsql*', 'EFCore.*'] }
+      testing: { patterns: ['xunit*', 'Microsoft.NET.Test.Sdk', 'coverlet*', 'Shouldly', 'NSubstitute', 'Testcontainers*', 'NetArchTest*'] }
+    ignore:
+      # Stay on .NET 10 LTS (TD-01): no 11.x framework packages.
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.EntityFrameworkCore*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Npgsql*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'EFCore.NamingConventions'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    groups:
+      angular: { patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint', 'typescript'] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

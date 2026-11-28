@@ -1,0 +1,8 @@
+{
+  "apiBaseUrl": "/api/v1",
+  "currency": "USD",
+  "locale": "en-US",
+  "features": {
+    "mockPayments": true
+  }
+}
