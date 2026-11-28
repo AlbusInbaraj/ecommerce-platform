@@ -1,0 +1,411 @@
+{
+  "info": {
+    "_postman_id": "aa7b3e4d-2d77-48c9-9b08-ed9aba4482fb",
+    "name": "E-Commerce Platform (local)",
+    "description": "All HTTP endpoints of the local E-Commerce Platform (phase P0).\n\n**Before running:** start the stack with `scripts/dev-start.sh` and select the **E-Commerce Local** environment.\n\n- `gatewayUrl` (http://localhost:5000): the public entry point the Angular app uses. Use this for API calls.\n- `catalogUrl` (http://localhost:5101): the Catalog service directly. Health checks and API docs are only reachable here; the gateway forwards public `/api/v1/...` routes only.\n\nEvery request has test scripts, so you can run the whole collection with **Run collection** to check the system.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Catalog \u203a Categories",
+      "description": "Storefront category navigation (through the gateway).",
+      "item": [
+        {
+          "name": "Get category tree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Body is a category tree\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an(\"array\");",
+                  "    const check = (n) => {",
+                  "        pm.expect(n).to.include.keys(\"id\", \"name\", \"slug\", \"children\");",
+                  "        pm.expect(n.slug).to.match(/^[a-z0-9]+(-[a-z0-9]+)*$/);",
+                  "        n.children.forEach(check);",
+                  "    };",
+                  "    body.forEach(check);",
+                  "});",
+                  "pm.test(\"Cached for 60 s (Cache-Control)\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"max-age=60\");",
+                  "});",
+                  "// Save the first category for later use: {{firstCategoryId}} / {{firstCategorySlug}}",
+                  "const first = pm.response.json()[0];",
+                  "if (first) { pm.collectionVariables.set(\"firstCategoryId\", first.id); pm.collectionVariables.set(\"firstCategorySlug\", first.slug); }",
+                  "pm.test(\"Gateway adds a correlation id\", () => pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/v1/categories",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Active category tree (top-level categories with nested children) for storefront navigation. Anonymous. Cached for 60 s."
+          },
+          "response": []
+        },
+        {
+          "name": "Get category tree (with my correlation id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Correlation id is echoed back\", () => pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.eql(pm.collectionVariables.get(\"correlationId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{correlationId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/v1/categories",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Send your own `X-Correlation-Id`; the gateway keeps it, forwards it to Catalog and returns it, so you can find this request in the logs."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Direct to Catalog service",
+      "description": "Bypasses the gateway; useful when debugging the service itself.",
+      "item": [
+        {
+          "name": "Get category tree (direct)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Body is a category tree\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an(\"array\");",
+                  "    const check = (n) => {",
+                  "        pm.expect(n).to.include.keys(\"id\", \"name\", \"slug\", \"children\");",
+                  "        pm.expect(n.slug).to.match(/^[a-z0-9]+(-[a-z0-9]+)*$/);",
+                  "        n.children.forEach(check);",
+                  "    };",
+                  "    body.forEach(check);",
+                  "});",
+                  "pm.test(\"Cached for 60 s (Cache-Control)\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"max-age=60\");",
+                  "});",
+                  "// Save the first category for later use: {{firstCategoryId}} / {{firstCategorySlug}}",
+                  "const first = pm.response.json()[0];",
+                  "if (first) { pm.collectionVariables.set(\"firstCategoryId\", first.id); pm.collectionVariables.set(\"firstCategorySlug\", first.slug); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalogUrl}}/api/v1/categories",
+              "host": [
+                "{{catalogUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Same endpoint called on the Catalog service directly (http://localhost:5101)."
+          },
+          "response": []
+        },
+        {
+          "name": "OpenAPI document (v1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Is an OpenAPI 3 document\", () => pm.expect(pm.response.json().openapi).to.match(/^3\\./));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalogUrl}}/openapi/v1.json",
+              "host": [
+                "{{catalogUrl}}"
+              ],
+              "path": [
+                "openapi",
+                "v1.json"
+              ]
+            },
+            "description": "Machine-readable API description (Development only). Interactive docs: {{catalogUrl}}/scalar"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health checks",
+      "description": "`/health/live`: process is up. `/health/ready`: dependencies (e.g. PostgreSQL) are reachable.",
+      "item": [
+        {
+          "name": "Catalog \u2013 liveness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reports Healthy\", () => pm.expect(pm.response.text()).to.eql(\"Healthy\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalogUrl}}/health/live",
+              "host": [
+                "{{catalogUrl}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            },
+            "description": "Is the Catalog process running?"
+          },
+          "response": []
+        },
+        {
+          "name": "Catalog \u2013 readiness (incl. PostgreSQL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reports Healthy\", () => pm.expect(pm.response.text()).to.eql(\"Healthy\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalogUrl}}/health/ready",
+              "host": [
+                "{{catalogUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            },
+            "description": "Can Catalog serve traffic? Includes the PostgreSQL check."
+          },
+          "response": []
+        },
+        {
+          "name": "Gateway \u2013 liveness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reports Healthy\", () => pm.expect(pm.response.text()).to.eql(\"Healthy\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/health/live",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            },
+            "description": "Is the gateway process running?"
+          },
+          "response": []
+        },
+        {
+          "name": "Gateway \u2013 readiness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reports Healthy\", () => pm.expect(pm.response.text()).to.eql(\"Healthy\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/health/ready",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            },
+            "description": "Can the gateway serve traffic?"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error examples",
+      "description": "Expected error responses, in the standard problem+json format.",
+      "item": [
+        {
+          "name": "Unknown route through gateway \u2192 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body is RFC 9457 problem+json\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "    pm.expect(b).to.have.property(\"title\");",
+                  "    pm.expect(b).to.have.property(\"traceId\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/v1/does-not-exist",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "does-not-exist"
+              ]
+            },
+            "description": "Routes not configured in the gateway are not forwarded."
+          },
+          "response": []
+        },
+        {
+          "name": "Unsupported API version \u2192 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Body is RFC 9457 problem+json\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "    pm.expect(b).to.have.property(\"title\");",
+                  "    pm.expect(b).to.have.property(\"traceId\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{catalogUrl}}/api/v2/categories",
+              "host": [
+                "{{catalogUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "categories"
+              ]
+            },
+            "description": "Only v1 exists; other versions return 404."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "correlationId",
+      "value": "postman-test-123"
+    },
+    {
+      "key": "firstCategoryId",
+      "value": ""
+    },
+    {
+      "key": "firstCategorySlug",
+      "value": ""
+    }
+  ]
+}
