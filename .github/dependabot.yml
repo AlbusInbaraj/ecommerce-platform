@@ -27,3 +27,10 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: ['/backend/services/catalog/src/Catalog.Api', '/backend/gateway/ApiGateway']
+    schedule: { interval: weekly }
+    ignore:
+      # Stay on .NET 10 LTS (TD-01)
+      - dependency-name: 'dotnet/*'
+        update-types: ['version-update:semver-major']

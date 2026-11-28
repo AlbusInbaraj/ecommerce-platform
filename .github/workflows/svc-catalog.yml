@@ -9,6 +9,7 @@ on:
       - 'backend/contracts/**'
       - 'backend/Directory.*'
       - 'backend/global.json'
+      - '.dockerignore'
       - '.github/workflows/_dotnet-service.yml'
       - '.github/workflows/svc-catalog.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'backend/contracts/**'
       - 'backend/Directory.*'
       - 'backend/global.json'
+      - '.dockerignore'
       - '.github/workflows/_dotnet-service.yml'
       - '.github/workflows/svc-catalog.yml'
   workflow_dispatch:
@@ -36,3 +38,4 @@ jobs:
       project: services/catalog/src/Catalog.Api
       test-project: 'services/catalog/tests/Catalog.Tests'
       ef-project: 'services/catalog/src/Catalog.Infrastructure'
+      dockerfile: 'services/catalog/src/Catalog.Api/Dockerfile'

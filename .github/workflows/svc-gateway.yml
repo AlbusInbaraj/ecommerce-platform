@@ -9,6 +9,7 @@ on:
       - 'backend/contracts/**'
       - 'backend/Directory.*'
       - 'backend/global.json'
+      - '.dockerignore'
       - '.github/workflows/_dotnet-service.yml'
       - '.github/workflows/svc-gateway.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'backend/contracts/**'
       - 'backend/Directory.*'
       - 'backend/global.json'
+      - '.dockerignore'
       - '.github/workflows/_dotnet-service.yml'
       - '.github/workflows/svc-gateway.yml'
   workflow_dispatch:
@@ -36,3 +38,4 @@ jobs:
       project: gateway/ApiGateway
       test-project: ''
       ef-project: ''
+      dockerfile: 'gateway/ApiGateway/Dockerfile'

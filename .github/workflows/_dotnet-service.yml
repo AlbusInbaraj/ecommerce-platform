@@ -1,5 +1,5 @@
 # Reusable pipeline for one .NET deployable (docs/DEVOPS_AND_MONITORING.md §3.3).
-# P7 adds: Docker image build, Trivy scan, push to GHCR.
+# Includes a Docker image build check (the image Render deploys). P7 adds: Trivy scan, push to GHCR.
 name: _dotnet-service
 
 on:
@@ -15,6 +15,10 @@ on:
         default: ''
       ef-project:
         description: Project containing EF Core migrations (empty = none)
+        type: string
+        default: ''
+      dockerfile:
+        description: Dockerfile relative to backend/ (empty = no image); the build context is the repo root
         type: string
         default: ''
 
@@ -87,3 +91,15 @@ jobs:
           name: test-results-${{ github.workflow }}
           path: TestResults/
           if-no-files-found: ignore
+
+  docker-build:
+    # Builds (does not push) the production image, so a broken Dockerfile fails CI and Render
+    # (autoDeployTrigger: checksPass) never deploys it.
+    if: inputs.dockerfile != ''
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build image
+        run: docker build --file backend/${{ inputs.dockerfile }} --tag ci-image:${{ github.sha }} .

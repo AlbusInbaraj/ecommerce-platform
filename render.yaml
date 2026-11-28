@@ -1,0 +1,65 @@
+# Render Blueprint: the public demo backend (free tier). Step-by-step: docs/DEPLOYMENT.md
+#   Render dashboard → New → Blueprint → pick this repo. Render then asks for the values marked "sync: false".
+# Architecture: browser → Vercel (Angular, /api/* rewrite) → ecommerce-gateway → ecommerce-catalog → Neon PostgreSQL
+# Free web services sleep after 15 min without traffic; the first request afterwards takes ~1 minute.
+services:
+  - type: web
+    name: ecommerce-catalog
+    runtime: docker
+    plan: free
+    region: singapore              # keep close to the Neon database region (AWS ap-southeast-1)
+    dockerContext: .               # repo root, so the shared .editorconfig applies (see .dockerignore)
+    dockerfilePath: ./backend/services/catalog/src/Catalog.Api/Dockerfile
+    healthCheckPath: /health/ready # includes the PostgreSQL check: a deploy with a broken DB connection never goes live
+    autoDeployTrigger: checksPass  # deploy only after the GitHub Actions checks on main are green
+    buildFilter:
+      paths:
+        - backend/services/catalog/**
+        - backend/building-blocks/**
+        - backend/contracts/**
+        - backend/Directory.*
+        - backend/global.json
+        - backend/nuget.config
+        - .editorconfig
+        - .dockerignore
+    envVars:
+      - key: PORT                  # tells Render which port the container listens on (ASP.NET image default)
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Default
+        sync: false                # Neon connection string (Npgsql format), entered once in the Render dashboard
+      # Demo deployment = one instance, so applying migrations at startup is safe (see ADR-0006).
+      - key: Database__MigrateOnStartup
+        value: "true"
+      # Adds the demo categories only when the database is empty.
+      - key: Database__SeedDevelopmentData
+        value: "true"
+
+  - type: web
+    name: ecommerce-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./backend/gateway/ApiGateway/Dockerfile
+    healthCheckPath: /health/ready
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - backend/gateway/**
+        - backend/building-blocks/**
+        - backend/Directory.*
+        - backend/global.json
+        - backend/nuget.config
+        - .editorconfig
+        - .dockerignore
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Public URL of ecommerce-catalog, e.g. https://ecommerce-catalog.onrender.com
+      # (free services cannot use Render's private network, so the gateway calls Catalog over HTTPS).
+      - key: ReverseProxy__Clusters__catalog__Destinations__primary__Address
+        sync: false

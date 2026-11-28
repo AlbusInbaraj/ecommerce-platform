@@ -11,6 +11,9 @@
   },
   "private": true,
   "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
     "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.1.0",

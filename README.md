@@ -48,6 +48,16 @@ cd frontend && npx ng serve                                            # http://
 
 Check memory with `scripts/mem-report.sh`.
 
+**Postman:** import both files in [postman/](postman/) (collection + `E-Commerce Local` environment), select the environment, then
+send requests or use *Run collection*: every request has tests. Keep it in sync with the APIs as new endpoints arrive.
+
+## Deployment (free public demo)
+
+Angular on **Vercel** · gateway + Catalog as Docker services on **Render** · PostgreSQL on **Neon**, all free tiers.
+Pushing to `main` runs CI; Render deploys only after the checks pass, Vercel deploys the frontend.
+Step-by-step setup and environment variables: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) ·
+decision: [ADR-0006](docs/adr/0006-free-tier-public-demo-deployment.md).
+
 ## Tests
 
 ```bash
@@ -72,8 +82,9 @@ Tip: `export TESTCONTAINERS_REUSE_ENABLE=true` keeps the test PostgreSQL contain
 ```text
 backend/    .NET solution: building-blocks/, contracts/, gateway/, services/<name>/{src,tests}, tests/ArchitectureTests
 frontend/   Angular app (storefront + /admin)
-deploy/     Docker Compose (later: Helm charts, k3d)
+deploy/     Docker Compose (later: Helm charts, k3d); demo hosting: render.yaml, frontend/vercel.json
 scripts/    bootstrap, dev-start/stop (apps), dev-up/down (infrastructure), mem-report
 docs/       design package, ADRs
+postman/    Postman collection + local environment for all HTTP endpoints
 .github/    CI workflows (per service, architecture, web) + Dependabot
 ```

@@ -5,7 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Catalog.Infrastructure.Persistence.Seeding;
 
-/// <summary>Adds a few demo categories to an empty local database. Never used outside Development.</summary>
+/// <summary>
+/// Adds a few demo categories to an empty database. Enabled by <c>Database:SeedDevelopmentData</c>:
+/// local development and the public demo deployment only (ADR-0006); never in a real shop.
+/// </summary>
 public static class DevelopmentDataSeeder
 {
     public static async Task SeedCatalogDevelopmentDataAsync(this IServiceProvider services, CancellationToken cancellationToken = default)

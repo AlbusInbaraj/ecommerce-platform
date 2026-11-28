@@ -1,0 +1,16 @@
+# Docker build context = repo root (so the shared .editorconfig analyzer settings apply, as in local builds and CI).
+# Allowlist: send only what the backend images need.
+**
+!.editorconfig
+!backend/**
+
+# ...minus local build output, tests and dev-only settings (dev passwords stay out of images)
+backend/**/bin/
+backend/**/obj/
+backend/**/TestResults/
+backend/**/*.user
+backend/**/appsettings.Development.json
+backend/**/Properties/launchSettings.json
+backend/tests/
+backend/services/*/tests/
+backend/filters/
