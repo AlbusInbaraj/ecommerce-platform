@@ -24,6 +24,12 @@ updates:
     schedule: { interval: weekly }
     groups:
       angular: { patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint', 'typescript'] }
+    ignore:
+      # TypeScript majors are gated by Angular: @angular/compiler-cli and @angular/build 22.x
+      # (and typescript-eslint 8.x) require typescript >=6.0 <6.1. Bump TypeScript together
+      # with the Angular release that supports it (ng update), not on its own.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
